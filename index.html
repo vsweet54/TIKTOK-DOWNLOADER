@@ -201,7 +201,7 @@
             width: 100%;
             background: transparent;
             border: none;
-            padding: 1rem 1rem 1rem 2.8rem;
+            padding: 1rem 2.5rem 1rem 2.8rem;
             color: white;
             font-size: 0.9rem;
             font-weight: 500;
@@ -213,7 +213,37 @@
             color: #5a6285;
         }
 
-        .paste-btn {
+        /* Clear button inside input */
+        .clear-input-btn {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #8a93b0;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clear-input-btn:hover {
+            color: #ff0050;
+            background: rgba(255, 0, 80, 0.1);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
             background: linear-gradient(135deg, rgba(0, 242, 234, 0.2), rgba(0, 242, 234, 0.05));
             border: 1.5px solid rgba(0, 242, 234, 0.4);
             border-radius: 1.5rem;
@@ -230,11 +260,22 @@
             white-space: nowrap;
         }
 
-        .paste-btn:hover {
+        .action-btn:hover {
             background: rgba(0, 242, 234, 0.3);
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(0, 242, 234, 0.3);
             border-color: #00f2ea;
+        }
+
+        .reset-btn {
+            border-color: rgba(255, 0, 80, 0.4);
+            color: #ff0050;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 0, 80, 0.2);
+            box-shadow: 0 5px 15px rgba(255, 0, 80, 0.2);
+            border-color: #ff0050;
         }
 
         .btn-primary {
@@ -407,7 +448,7 @@
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
         }
 
-        /* Bottom Section - Tips & Info */
+        /* Bottom Section */
         .bottom-section {
             margin-top: 1.5rem;
             display: flex;
@@ -566,10 +607,10 @@
         }
 
         @media (max-width: 480px) {
-            .paste-btn span {
+            .action-btn span {
                 display: none;
             }
-            .paste-btn {
+            .action-btn {
                 padding: 1rem 1rem;
             }
             .stats-row {
@@ -606,11 +647,20 @@
                 <div class="input-group">
                     <i class="fas fa-link input-icon"></i>
                     <input type="text" id="url" placeholder="https://vt.tiktok.com/... atau www.tiktok.com/...">
+                    <button class="clear-input-btn" id="clearInputBtn" onclick="clearLinkOnly()">
+                        <i class="fas fa-times-circle"></i>
+                    </button>
                 </div>
-                <button class="paste-btn" id="pasteBtn" onclick="pasteFromClipboard()">
-                    <i class="fas fa-paste"></i>
-                    <span>Tempel</span>
-                </button>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="pasteFromClipboard()">
+                        <i class="fas fa-paste"></i>
+                        <span>Tempel</span>
+                    </button>
+                    <button class="action-btn reset-btn" onclick="resetAll()">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Clear</span>
+                    </button>
+                </div>
             </div>
             <button class="btn-primary" id="mainBtn" onclick="fetchTikTok()">
                 <i class="fas fa-download"></i> UNDUH
@@ -635,9 +685,8 @@
             </div>
         </div>
 
-        <!-- BOTTOM SECTION - Biar gak kosong -->
+        <!-- BOTTOM SECTION -->
         <div class="bottom-section">
-            <!-- Tips & Trik -->
             <div class="info-card">
                 <div class="info-title">
                     <i class="fas fa-lightbulb"></i> TIPS & TRIK
@@ -645,7 +694,7 @@
                 <div class="tips-list">
                     <div class="tip-item">
                         <i class="fas fa-copy"></i>
-                        <span>Salin link dari aplikasi TikTok, tekan "Bagikan" → "Salin Link"</span>
+                        <span>Salin link dari TikTok, tekan "Bagikan" → "Salin Link"</span>
                     </div>
                     <div class="tip-item">
                         <i class="fas fa-music"></i>
@@ -656,13 +705,12 @@
                         <span>Video tanpa watermark, kualitas asli dari uploader</span>
                     </div>
                     <div class="tip-item">
-                        <i class="fas fa-bolt"></i>
-                        <span>Gunakan koneksi stabil untuk download lebih cepat</span>
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Gunakan tombol ✕ atau Clear untuk membersihkan link</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Statistik -->
             <div class="info-card">
                 <div class="info-title">
                     <i class="fas fa-chart-line"></i> STATISTIK
@@ -683,7 +731,6 @@
                 </div>
             </div>
 
-            <!-- FAQ Singkat -->
             <div class="info-card">
                 <div class="info-title">
                     <i class="fas fa-question-circle"></i> PERTANYAAN UMUM
@@ -726,6 +773,22 @@
             downloadCount++;
             localStorage.setItem('neoDownloadCount', downloadCount);
             document.getElementById('totalDownloads').innerText = downloadCount.toLocaleString() + '+';
+        }
+
+        // Clear link only (✕ button)
+        function clearLinkOnly() {
+            document.getElementById('url').value = '';
+            showToast('Link dibersihkan');
+        }
+
+        // Reset all (clear link + hide result)
+        function resetAll() {
+            document.getElementById('url').value = '';
+            document.getElementById('result').style.display = 'none';
+            const videoElem = document.getElementById('preview');
+            videoElem.src = '';
+            videoElem.load();
+            showToast('Semua telah direset');
         }
 
         // Generate particle background
@@ -926,4 +989,4 @@
         });
     </script>
 </body>
-                                                              </html>
+</html>
